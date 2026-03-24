@@ -1,0 +1,6 @@
+{
+  "userId": {"S": "user-test-001"},
+  "balance": {"N": "500000"},
+  "notificationPreference": {"S": "EMAIL"},
+  "contactInfo": {"S": "test@example.com"}
+}

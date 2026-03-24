@@ -1,0 +1,6 @@
+{
+  "fundId": {"S": "5"},
+  "name": {"S": "FPV_DINAMICA"},
+  "minAmount": {"N": "100000"},
+  "category": {"S": "FPV"}
+}

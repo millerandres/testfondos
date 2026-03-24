@@ -1,0 +1,6 @@
+{
+  "fundId": {"S": "3"},
+  "name": {"S": "DEUDAPRIVADA"},
+  "minAmount": {"N": "50000"},
+  "category": {"S": "FIC"}
+}

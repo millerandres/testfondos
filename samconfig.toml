@@ -1,0 +1,10 @@
+version = 0.1
+[default]
+[default.deploy]
+[default.deploy.parameters]
+stack_name = "investment-platform-local"
+s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket-123456789"
+s3_prefix = "investment-platform-local"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+image_repositories = []

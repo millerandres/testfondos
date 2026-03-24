@@ -1,0 +1,261 @@
+service: investment-platform-api
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: java21
+  region: us-east-1
+  memorySize: 512
+  timeout: 30
+  stage: ${opt:stage, 'dev'}
+
+  environment:
+    USERS_TABLE: ${self:service}-users-${self:provider.stage}
+    FUNDS_TABLE: ${self:service}-funds-${self:provider.stage}
+    TRANSACTIONS_TABLE: ${self:service}-transactions-${self:provider.stage}
+    SNS_TOPIC_ARN: !Ref NotificationTopic
+    AWS_REGION: ${self:provider.region}
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:Query
+            - dynamodb:DeleteItem
+          Resource:
+            - !GetAtt UsersTable.Arn
+            - !GetAtt FundsTable.Arn
+            - !GetAtt TransactionsTable.Arn
+            - !GetAtt UsersTable.StreamArn
+            - !GetAtt FundsTable.StreamArn
+            - !GetAtt TransactionsTable.StreamArn
+        - Effect: Allow
+          Action:
+            - sns:Publish
+          Resource:
+            - !Ref NotificationTopic
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource:
+            - !Sub arn:aws:logs:${self:provider.region}:${aws:accountId}:log-group:/aws/lambda/${self:service}-*:*
+
+functions:
+  subscribe:
+    handler: com.example.testfondos.testfondos.controller.SubscribeHandler::handleRequest
+    description: Suscribirse a un nuevo fondo de inversión
+    events:
+      - http:
+          path: /funds/subscribe
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+              - X-Amz-User-Agent
+            allowCredentials: false
+          request:
+            schemas:
+              application/json:
+                schema:
+                  type: object
+                  required:
+                    - fundId
+                  properties:
+                    fundId:
+                      type: string
+
+  cancel:
+    handler: com.example.testfondos.testfondos.controller.CancelHandler::handleRequest
+    description: Cancelar suscripción a un fondo
+    events:
+      - http:
+          path: /funds/cancel
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+              - X-Amz-User-Agent
+            allowCredentials: false
+          request:
+            schemas:
+              application/json:
+                schema:
+                  type: object
+                  required:
+                    - transactionId
+                  properties:
+                    transactionId:
+                      type: string
+
+  history:
+    handler: com.example.testfondos.testfondos.controller.HistoryHandler::handleRequest
+    description: Consultar historial de transacciones
+    events:
+      - http:
+          path: /transactions/history
+          method: get
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+              - X-Amz-User-Agent
+            allowCredentials: false
+
+resources:
+  Resources:
+    # Tabla de Usuarios
+    UsersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.USERS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        Tags:
+          - Key: Project
+            Value: ${self:service}
+          - Key: Environment
+            Value: ${self:provider.stage}
+
+    # Tabla de Fondos
+    FundsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.FUNDS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: fundId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: fundId
+            KeyType: HASH
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        Tags:
+          - Key: Project
+            Value: ${self:service}
+          - Key: Environment
+            Value: ${self:provider.stage}
+
+    # Tabla de Transacciones
+    TransactionsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.TRANSACTIONS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: transactionId
+            AttributeType: S
+          - AttributeName: userId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: transactionId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: userId-index
+            KeySchema:
+              - AttributeName: userId
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        Tags:
+          - Key: Project
+            Value: ${self:service}
+          - Key: Environment
+            Value: ${self:provider.stage}
+
+    # Topic SNS para notificaciones
+    NotificationTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: ${self:service}-notifications-${self:provider.stage}
+        DisplayName: Investment Platform Notifications
+        Tags:
+          - Key: Project
+            Value: ${self:service}
+          - Key: Environment
+            Value: ${self:provider.stage}
+
+  Outputs:
+    ApiGatewayRestApiId:
+      Description: API Gateway REST API ID
+      Value: !Ref ApiGatewayRestApi
+      Export:
+        Name: ${self:service}-api-id
+
+    ApiGatewayRestApiUrl:
+      Description: API Gateway REST API URL
+      Value: !Sub https://${ApiGatewayRestApi}.execute-api.${self:provider.region}.amazonaws.com/${self:provider.stage}
+      Export:
+        Name: ${self:service}-api-url
+
+    SubscribeFunctionArn:
+      Description: Subscribe Lambda Function ARN
+      Value: !GetAtt subscribe.Arn
+      Export:
+        Name: ${self:service}-subscribe-arn
+
+    CancelFunctionArn:
+      Description: Cancel Lambda Function ARN
+      Value: !GetAtt cancel.Arn
+      Export:
+        Name: ${self:service}-cancel-arn
+
+    HistoryFunctionArn:
+      Description: History Lambda Function ARN
+      Value: !GetAtt history.Arn
+      Export:
+        Name: ${self:service}-history-arn
+
+    UsersTableName:
+      Description: Users DynamoDB Table Name
+      Value: !Ref UsersTable
+      Export:
+        Name: ${self:service}-users-table
+
+    FundsTableName:
+      Description: Funds DynamoDB Table Name
+      Value: !Ref FundsTable
+      Export:
+        Name: ${self:service}-funds-table
+
+    TransactionsTableName:
+      Description: Transactions DynamoDB Table Name
+      Value: !Ref TransactionsTable
+      Export:
+        Name: ${self:service}-transactions-table
+
+    NotificationTopicArn:
+      Description: SNS Topic ARN
+      Value: !Ref NotificationTopic
+      Export:
+        Name: ${self:service}-sns-topic-arn

@@ -1,0 +1,19 @@
+{
+  "resource": "/funds/cancel",
+  "path": "/funds/cancel",
+  "httpMethod": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "1234567890",
+    "authorizer": {
+      "claims": {
+        "sub": "user-test-001"
+      }
+    }
+  },
+  "body": "{\"transactionId\": \"test-transaction-123\"}",
+  "isBase64Encoded": false
+}

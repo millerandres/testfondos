@@ -1,0 +1,6 @@
+{
+  "fundId": {"S": "1"},
+  "name": {"S": "FPV_RECAUDADORA"},
+  "minAmount": {"N": "75000"},
+  "category": {"S": "FPV"}
+}

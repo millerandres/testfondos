@@ -1,0 +1,146 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Investment Platform API - Local Development
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: java21
+    Environment:
+      Variables:
+        USERS_TABLE: !Ref UsersTable
+        FUNDS_TABLE: !Ref FundsTable
+        TRANSACTIONS_TABLE: !Ref TransactionsTable
+        SNS_TOPIC_ARN: !Ref NotificationTopic
+        AWS_REGION: !Ref AWS::Region
+        LOCAL_MODE: "true"
+
+Resources:
+  # Lambda Functions
+  SubscribeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: investment-platform-subscribe
+      Handler: com.example.testfondos.testfondos.controller.SubscribeHandler::handleRequest
+      CodeUri: target/testfondos-0.0.1-SNAPSHOT.jar  # ✅ CORREGIDO: Versión 0.0.1
+      Architectures:
+        - x86_64
+      Events:
+        SubscribeApi:
+          Type: Api
+          Properties:
+            Path: /funds/subscribe
+            Method: post
+            Cors:
+              AllowMethods: "'POST,OPTIONS'"
+              AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+              AllowOrigin: "'*'"
+
+  CancelFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: investment-platform-cancel
+      Handler: com.example.testfondos.testfondos.controller.CancelHandler::handleRequest
+      CodeUri: target/testfondos-0.0.1-SNAPSHOT.jar  # ✅ CORREGIDO: Versión 0.0.1
+      Architectures:
+        - x86_64
+      Events:
+        CancelApi:
+          Type: Api
+          Properties:
+            Path: /funds/cancel
+            Method: post
+            Cors:
+              AllowMethods: "'POST,OPTIONS'"
+              AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+              AllowOrigin: "'*'"
+
+  HistoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: investment-platform-history
+      Handler: com.example.testfondos.testfondos.controller.HistoryHandler::handleRequest
+      CodeUri: target/testfondos-0.0.1-SNAPSHOT.jar  # ✅ CORREGIDO: Versión 0.0.1
+      Architectures:
+        - x86_64
+      Events:
+        HistoryApi:
+          Type: Api
+          Properties:
+            Path: /transactions/history
+            Method: get
+            Cors:
+              AllowMethods: "'GET,OPTIONS'"
+              AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+              AllowOrigin: "'*'"
+
+  # DynamoDB Tables
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: investment-platform-users-dev
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  FundsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: investment-platform-funds-dev
+      AttributeDefinitions:
+        - AttributeName: fundId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: fundId
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  TransactionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: investment-platform-transactions-dev
+      AttributeDefinitions:
+        - AttributeName: transactionId
+          AttributeType: S
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: transactionId
+          KeyType: HASH
+        - AttributeName: userId
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: userId-index
+          KeySchema:
+            - AttributeName: userId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      BillingMode: PAY_PER_REQUEST
+
+  # SNS Topic
+  NotificationTopic:
+    Type: AWS::SNS::Topic
+    TopicName: investment-platform-notifications-dev
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL for local development
+    Value: http://localhost:3000
+
+  SubscribeEndpoint:
+    Description: Subscribe endpoint
+    Value: http://localhost:3000/funds/subscribe
+
+  CancelEndpoint:
+    Description: Cancel endpoint
+    Value: http://localhost:3000/funds/cancel
+
+  HistoryEndpoint:
+    Description: History endpoint
+    Value: http://localhost:3000/transactions/history

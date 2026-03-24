@@ -1,0 +1,6 @@
+{
+  "fundId": {"S": "4"},
+  "name": {"S": "FDO-ACCIONES"},
+  "minAmount": {"N": "250000"},
+  "category": {"S": "FIC"}
+}

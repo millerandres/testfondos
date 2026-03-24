@@ -1,0 +1,17 @@
+{
+  "resource": "/transactions/history",
+  "path": "/transactions/history",
+  "httpMethod": "GET",
+  "headers": {},
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "1234567890",
+    "authorizer": {
+      "claims": {
+        "sub": "user-test-001"
+      }
+    }
+  },
+  "body": null,
+  "isBase64Encoded": false
+}

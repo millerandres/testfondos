@@ -1,0 +1,6 @@
+{
+  "fundId": {"S": "2"},
+  "name": {"S": "FPV_ECOPETROL"},
+  "minAmount": {"N": "125000"},
+  "category": {"S": "FPV"}
+}

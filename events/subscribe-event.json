@@ -1,0 +1,53 @@
+{
+  "resource": "/funds/subscribe",
+  "path": "/funds/subscribe",
+  "httpMethod": "POST",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  },
+  "multiValueHeaders": {},
+  "queryStringParameters": null,
+  "multiValueQueryStringParameters": null,
+  "pathParameters": null,
+  "stageVariables": null,
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "1234567890",
+    "protocol": "HTTP/1.1",
+    "httpMethod": "POST",
+    "path": "/funds/subscribe",
+    "pathParameters": null,
+    "queryStringParameters": null,
+    "multiValueQueryStringParameters": null,
+    "stageVariables": null,
+    "requestId": "test-request-id",
+    "requestTime": "24/Mar/2026:12:00:00 +0000",
+    "requestTimeEpoch": 1711281600000,
+    "identity": {
+      "cognitoIdentityId": null,
+      "cognitoIdentityPoolId": null,
+      "cognitoAuthenticationType": null,
+      "cognitoAuthenticationProvider": null,
+      "userArn": null,
+      "userAgent": "Custom User Agent String",
+      "user": null,
+      "accessKey": null,
+      "sourceIp": "127.0.0.1",
+      "accountId": null
+    },
+    "authorizer": {
+      "claims": {
+        "sub": "user-test-001"
+      }
+    },
+    "resourcePath": "/funds/subscribe",
+    "domainName": "localhost",
+    "domainPrefix": "localhost",
+    "extendedRequestId": null,
+    "httpMethod": "POST",
+    "stage": "dev"
+  },
+  "body": "{\"fundId\": \"1\"}",
+  "isBase64Encoded": false
+}
